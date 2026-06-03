@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Portfolio Watchlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0d0f14;
+    --bg2: #13161e;
+    --bg3: #1a1e28;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8eaf0;
+    --text2: #8b909e;
+    --text3: #555a68;
+    --green: #22c55e;
+    --green-bg: rgba(34,197,94,0.1);
+    --red: #ef4444;
+    --red-bg: rgba(239,68,68,0.1);
+    --amber: #f59e0b;
+    --amber-bg: rgba(245,158,11,0.1);
+    --blue: #3b82f6;
+    --blue-bg: rgba(59,130,246,0.1);
+    --accent: #6366f1;
+    --accent-bg: rgba(99,102,241,0.12);
+    --font: 'Instrument Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font);
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+
+  /* ── LAYOUT ── */
+  .shell { max-width: 1100px; margin: 0 auto; padding: 2rem 1.5rem 4rem; }
+
+  /* ── HEADER ── */
+  header {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 12px var(--accent);
+    animation: pulse 2s infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50% { opacity:.5; transform:scale(1.3); }
+  }
+  .logo h1 { font-size: 18px; font-weight: 600; letter-spacing: -0.02em; }
+  .logo .sub { font-size: 12px; color: var(--text3); margin-top: 1px; font-family: var(--mono); }
+  .header-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .market-pill {
+    display: flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 20px;
+    background: var(--bg3); border: 1px solid var(--border2);
+    font-size: 12px; font-family: var(--mono);
+  }
+  .dot-live { width: 6px; height: 6px; border-radius: 50%; background: var(--green); animation: pulse 2s infinite; }
+  .refresh-btn {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 14px; border-radius: 8px;
+    background: var(--accent-bg); border: 1px solid rgba(99,102,241,0.3);
+    color: #a5b4fc; font-size: 12px; cursor: pointer; font-family: var(--font);
+    transition: all .15s;
+  }
+  .refresh-btn:hover { background: rgba(99,102,241,0.2); }
+  .refresh-btn.spinning svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .last-update { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+
+  /* ── SUMMARY CARDS ── */
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px; margin-bottom: 2rem;
+  }
+  .scard {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 12px; padding: 1rem 1.25rem;
+    transition: border-color .2s;
+  }
+  .scard:hover { border-color: var(--border2); }
+  .scard-label { font-size: 11px; color: var(--text3); font-family: var(--mono); letter-spacing: .05em; text-transform: uppercase; margin-bottom: 8px; }
+  .scard-val { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; font-family: var(--mono); }
+  .scard-sub { font-size: 11px; color: var(--text2); margin-top: 4px; }
+
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 2px; margin-bottom: 1.5rem; background: var(--bg2); border-radius: 10px; padding: 4px; width: fit-content; border: 1px solid var(--border); }
+  .tab {
+    padding: 6px 18px; border-radius: 7px; font-size: 13px; font-weight: 500;
+    cursor: pointer; border: none; background: none; color: var(--text2);
+    font-family: var(--font); transition: all .15s;
+  }
+  .tab.active { background: var(--bg3); color: var(--text); border: 1px solid var(--border2); }
+  .tab:hover:not(.active) { color: var(--text); }
+  .section { display: none; }
+  .section.active { display: block; }
+
+  /* ── TABLE ── */
+  .search-row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 1rem; }
+  .search-input {
+    flex: 1; min-width: 200px;
+    background: var(--bg2); border: 1px solid var(--border2);
+    color: var(--text); font-size: 13px; font-family: var(--font);
+    padding: 8px 14px; border-radius: 8px; outline: none;
+    transition: border-color .15s;
+  }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--text3); }
+  .filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+  .fpill {
+    padding: 5px 12px; border-radius: 20px; font-size: 11px; font-weight: 500;
+    border: 1px solid var(--border2); background: none; color: var(--text2);
+    cursor: pointer; font-family: var(--font); transition: all .12s;
+  }
+  .fpill.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  .tbl-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th {
+    text-align: left; padding: 10px 14px;
+    font-size: 10px; font-weight: 500; letter-spacing: .08em; text-transform: uppercase;
+    color: var(--text3); font-family: var(--mono);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--bg3); }
+  td { padding: 12px 14px; vertical-align: middle; }
+  .sym { font-weight: 600; font-size: 14px; font-family: var(--mono); }
+  .tname { font-size: 11px; color: var(--text3); margin-top: 1px; }
+  .price-cell { font-family: var(--mono); font-weight: 500; font-size: 14px; }
+  .chg-pos { color: var(--green); font-family: var(--mono); font-weight: 500; }
+  .chg-neg { color: var(--red); font-family: var(--mono); font-weight: 500; }
+  .chg-neutral { color: var(--text2); font-family: var(--mono); }
+  .mcap-cell { color: var(--text2); font-family: var(--mono); font-size: 12px; }
+  .sector-tag {
+    font-size: 10px; padding: 2px 8px; border-radius: 6px;
+    background: var(--bg3); border: 1px solid var(--border2); color: var(--text2);
+    white-space: nowrap;
+  }
+  .sig {
+    font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600;
+    font-family: var(--mono); white-space: nowrap;
+  }
+  .sig-sb { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .sig-b  { background: var(--blue-bg); color: #93c5fd; border: 1px solid rgba(59,130,246,0.25); }
+  .sig-h  { background: var(--amber-bg); color: #fcd34d; border: 1px solid rgba(245,158,11,0.25); }
+  .sig-s  { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+  .loading-row td { text-align: center; color: var(--text3); padding: 2rem; font-family: var(--mono); font-size: 12px; }
+  .error-row td { text-align: center; color: var(--red); padding: 1rem; font-size: 12px; }
+
+  /* ── FUNDAMENTALS ── */
+  .fund-picker { display: flex; align-items: center; gap: 12px; margin-bottom: 1.25rem; flex-wrap: wrap; }
+  .fund-picker label { font-size: 12px; color: var(--text2); font-family: var(--mono); }
+  .fund-select {
+    background: var(--bg2); border: 1px solid var(--border2); color: var(--text);
+    font-size: 13px; font-family: var(--font); padding: 7px 12px; border-radius: 8px;
+    outline: none; cursor: pointer;
+  }
+  .fund-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 600px) { .fund-grid { grid-template-columns: 1fr; } }
+  .fcard {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.25rem;
+  }
+  .fcard-title {
+    font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: .08em;
+    text-transform: uppercase; margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+  }
+  .frow {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px;
+  }
+  .frow:last-child { border-bottom: none; }
+  .fkey { color: var(--text2); }
+  .fval { font-family: var(--mono); font-weight: 500; font-size: 13px; }
+  .notes-box {
+    margin-top: 12px; padding: 1rem 1.25rem;
+    background: var(--bg3); border: 1px solid var(--border); border-radius: 10px;
+    border-left: 3px solid var(--accent);
+  }
+  .notes-label { font-size: 10px; color: var(--text3); font-family: var(--mono); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+  .notes-text { font-size: 13px; color: var(--text2); line-height: 1.6; }
+
+  /* ── NEWS ── */
+  .news-list { display: flex; flex-direction: column; gap: 10px; }
+  .ncard {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 1rem 1.25rem; transition: border-color .15s;
+  }
+  .ncard:hover { border-color: var(--border2); }
+  .ncard-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 8px; }
+  .ncard-headline { font-size: 14px; font-weight: 600; color: var(--text); line-height: 1.45; }
+  .ncard-summary { font-size: 12px; color: var(--text2); line-height: 1.6; margin-bottom: 10px; }
+  .ncard-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .ncard-meta { display: flex; align-items: center; gap: 8px; }
+  .nsource { font-size: 11px; color: var(--text3); font-family: var(--mono); }
+  .ntime { font-size: 11px; color: var(--text3); }
+  .ntag {
+    font-size: 10px; padding: 2px 8px; border-radius: 6px; font-weight: 500;
+    background: var(--bg3); border: 1px solid var(--border2); color: var(--text2);
+  }
+  .ntickers { display: flex; gap: 4px; flex-wrap: wrap; }
+  .ntick {
+    font-size: 10px; padding: 1px 7px; border-radius: 4px; font-weight: 600;
+    background: var(--accent-bg); border: 1px solid rgba(99,102,241,0.25); color: #a5b4fc;
+    font-family: var(--mono);
+  }
+  .impact { font-size: 10px; padding: 3px 10px; border-radius: 20px; font-weight: 600; font-family: var(--mono); white-space: nowrap; }
+  .impact-bull { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+  .impact-bear { background: var(--red-bg); color: #fca5a5; border: 1px solid rgba(239,68,68,0.25); }
+  .impact-neutral { background: var(--bg3); color: var(--text2); border: 1px solid var(--border2); }
+
+  /* ── API CONFIG BANNER ── */
+  .api-banner {
+    background: var(--amber-bg); border: 1px solid rgba(245,158,11,0.25);
+    border-radius: 10px; padding: .75rem 1rem; margin-bottom: 1.5rem;
+    font-size: 12px; color: #fcd34d; display: flex; align-items: center; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .api-banner a { color: #fbbf24; }
+  .api-input-row { display: flex; gap: 8px; align-items: center; margin-top: 8px; width: 100%; }
+  .api-input {
+    flex: 1; background: rgba(0,0,0,0.3); border: 1px solid rgba(245,158,11,0.3);
+    color: var(--text); font-size: 12px; font-family: var(--mono); padding: 6px 10px;
+    border-radius: 6px; outline: none;
+  }
+  .api-save-btn {
+    padding: 6px 14px; background: rgba(245,158,11,0.2); border: 1px solid rgba(245,158,11,0.4);
+    color: #fcd34d; border-radius: 6px; cursor: pointer; font-size: 12px; font-family: var(--font);
+  }
+  .api-save-btn:hover { background: rgba(245,158,11,0.3); }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- HEADER -->
+  <header>
+    <div class="logo">
+      <div class="logo-dot"></div>
+      <div>
+        <h1>Portfolio Watchlist</h1>
+        <div class="sub" id="updateTime">Loading market data…</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="market-pill" id="spPill"><span class="dot-live"></span><span id="spVal">S&P —</span></div>
+      <div class="market-pill" id="nasPill"><span style="width:6px;height:6px;border-radius:50%;background:#f59e0b;display:inline-block"></span><span id="nasVal">NASDAQ —</span></div>
+      <button class="refresh-btn" id="refreshBtn" onclick="loadAll()">
+        <svg id="refreshIcon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 4v6h-6"/><path d="M1 20v-6h6"/><path d="M3.51 9a9 9 0 0114.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0020.49 15"/></svg>
+        Refresh
+      </button>
+    </div>
+  </header>
+
+  <!-- API BANNER -->
+  <div class="api-banner" id="apiBanner">
+    <span>⚡</span>
+    <div>
+      <div>Using <strong>Finnhub</strong> for live data. Enter your free API key below — get one in 30 seconds at <a href="https://finnhub.io" target="_blank">finnhub.io</a> (no credit card needed).</div>
+      <div class="api-input-row">
+        <input class="api-input" id="apiKeyInput" type="text" placeholder="Paste your Finnhub API key here…" />
+        <button class="api-save-btn" onclick="saveApiKey()">Save & Load</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY CARDS -->
+  <div class="summary-grid">
+    <div class="scard"><div class="scard-label">Watchlist</div><div class="scard-val" id="sc-count">12</div><div class="scard-sub">Stocks tracked</div></div>
+    <div class="scard"><div class="scard-label">Gainers today</div><div class="scard-val" style="color:var(--green)" id="sc-gainers">—</div><div class="scard-sub">Up on the day</div></div>
+    <div class="scard"><div class="scard-label">Losers today</div><div class="scard-val" style="color:var(--red)" id="sc-losers">—</div><div class="scard-sub">Down on the day</div></div>
+    <div class="scard"><div class="scard-label">Catalysts</div><div class="scard-val">5</div><div class="scard-sub">News items today</div></div>
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" onclick="switchTab('tickers',this)">Tickers</button>
+    <button class="tab" onclick="switchTab('fundamentals',this)">Fundamentals</button>
+    <button class="tab" onclick="switchTab('news',this)">Catalysts & News</button>
+  </div>
+
+  <!-- ── TICKERS ── -->
+  <div id="tickers" class="section active">
+    <div class="search-row">
+      <input class="search-input" id="tickerSearch" placeholder="Search ticker or name…" oninput="renderTable()" />
+      <div class="filter-pills">
+        <button class="fpill on" onclick="setFilter(this,'All')">All</button>
+        <button class="fpill" onclick="setFilter(this,'Tech')">Tech</button>
+        <button class="fpill" onclick="setFilter(this,'Finance')">Finance</button>
+        <button class="fpill" onclick="setFilter(this,'Healthcare')">Healthcare</button>
+        <button class="fpill" onclick="setFilter(this,'Consumer')">Consumer</button>
+        <button class="fpill" onclick="setFilter(this,'Energy')">Energy</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Ticker</th>
+            <th>Price</th>
+            <th>Change</th>
+            <th>% Change</th>
+            <th>Mkt Cap</th>
+            <th>Sector</th>
+            <th>Signal</th>
+          </tr>
+        </thead>
+        <tbody id="tickerBody">
+          <tr class="loading-row"><td colspan="7">⟳ Loading live data…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ── FUNDAMENTALS ── -->
+  <div id="fundamentals" class="section">
+    <div class="fund-picker">
+      <label>Select stock</label>
+      <select class="fund-select" id="fundSelect" onchange="renderFundamentals()">
+        <option value="AAPL">AAPL — Apple</option>
+        <option value="MSFT">MSFT — Microsoft</option>
+        <option value="NVDA">NVDA — NVIDIA</option>
+        <option value="GOOGL">GOOGL — Alphabet</option>
+        <option value="AMZN">AMZN — Amazon</option>
+        <option value="META">META — Meta</option>
+        <option value="JPM">JPM — JPMorgan</option>
+        <option value="JNJ">JNJ — J&amp;J</option>
+        <option value="BRK-B">BRK-B — Berkshire</option>
+        <option value="XOM">XOM — Exxon</option>
+        <option value="LLY">LLY — Eli Lilly</option>
+        <option value="V">V — Visa</option>
+      </select>
+    </div>
+    <div id="fundContent"></div>
+  </div>
+
+  <!-- ── NEWS ── -->
+  <div id="news" class="section">
+    <div class="filter-pills" style="margin-bottom:1rem;">
+      <button class="fpill on" onclick="setNewsFilter(this,'All')">All</button>
+      <button class="fpill" onclick="setNewsFilter(this,'Bullish')">Bullish</button>
+      <button class="fpill" onclick="setNewsFilter(this,'Bearish')">Bearish</button>
+      <button class="fpill" onclick="setNewsFilter(this,'Earnings')">Earnings</button>
+      <button class="fpill" onclick="setNewsFilter(this,'M&A')">M&amp;A</button>
+      <button class="fpill" onclick="setNewsFilter(this,'Macro')">Macro</button>
+    </div>
+    <div class="news-list" id="newsList"></div>
+  </div>
+
+</div><!-- /shell -->
+
+<script>
+// ── CONFIG ──────────────────────────────────────────────────────────────────
+const WATCHLIST = [
+  { sym:'AAPL',  name:'Apple Inc.',         sector:'Tech',       signal:'Buy' },
+  { sym:'MSFT',  name:'Microsoft Corp.',    sector:'Tech',       signal:'Buy' },
+  { sym:'NVDA',  name:'NVIDIA Corp.',       sector:'Tech',       signal:'Strong Buy' },
+  { sym:'GOOGL', name:'Alphabet Inc.',      sector:'Tech',       signal:'Buy' },
+  { sym:'AMZN',  name:'Amazon.com',         sector:'Consumer',   signal:'Buy' },
+  { sym:'META',  name:'Meta Platforms',     sector:'Tech',       signal:'Buy' },
+  { sym:'JPM',   name:'JPMorgan Chase',     sector:'Finance',    signal:'Hold' },
+  { sym:'JNJ',   name:'Johnson & Johnson',  sector:'Healthcare', signal:'Hold' },
+  { sym:'BRK-B', name:'Berkshire Hathaway', sector:'Finance',    signal:'Buy' },
+  { sym:'XOM',   name:'Exxon Mobil',        sector:'Energy',     signal:'Hold' },
+  { sym:'LLY',   name:'Eli Lilly',          sector:'Healthcare', signal:'Strong Buy' },
+  { sym:'V',     name:'Visa Inc.',          sector:'Finance',    signal:'Buy' },
+];
+
+const FUNDAMENTALS = {
+  AAPL:  { pe:33.2, fwdPe:29.1, pb:47.8, ps:8.4, roe:'162%', roa:'28%', margin:'26.4%', rev:'$391B', eps:'$6.42', div:'$0.99 (0.5%)', debt:'0.58', fcf:'$111B', beta:1.19, week52:'$163.7 – $237.2', notes:'Record services revenue. AI integration in iOS accelerating. Buyback program ongoing.' },
+  MSFT:  { pe:36.4, fwdPe:30.8, pb:13.2, ps:12.1, roe:'38%', roa:'19%', margin:'36.8%', rev:'$245B', eps:'$12.12', div:'$3.32 (0.8%)', debt:'0.28', fcf:'$74B', beta:0.89, week52:'$362.9 – $468.4', notes:'Azure growth strong. Copilot uptake beats estimates. Gaming segment improving.' },
+  NVDA:  { pe:68.5, fwdPe:38.2, pb:38.7, ps:26.4, roe:'88%', roa:'51%', margin:'55.1%', rev:'$113B', eps:'$15.94', div:'$0.16 (0.01%)', debt:'0.21', fcf:'$60B', beta:1.74, week52:'$505.2 – $1,148.5', notes:'Data center dominance continues. GB200 backlog 12+ months. Supply constraints easing.' },
+  GOOGL: { pe:24.1, fwdPe:20.3, pb:7.4, ps:6.2, roe:'31%', roa:'16%', margin:'28.9%', rev:'$358B', eps:'$7.40', div:'$0.80 (0.5%)', debt:'0.07', fcf:'$72B', beta:1.05, week52:'$140.5 – $207.8', notes:'Search market share holding. Gemini gains. Cloud momentum strong.' },
+  AMZN:  { pe:44.2, fwdPe:35.1, pb:8.9, ps:3.4, roe:'24%', roa:'8%', margin:'8.6%', rev:'$591B', eps:'$4.45', div:'—', debt:'0.61', fcf:'$38B', beta:1.31, week52:'$151.6 – $242.5', notes:'AWS reaccelerating. Ad business strong. Retail margins expanding.' },
+  META:  { pe:28.4, fwdPe:23.2, pb:8.4, ps:9.1, roe:'36%', roa:'19%', margin:'32.4%', rev:'$156B', eps:'$18.42', div:'$2.00 (0.4%)', debt:'0.14', fcf:'$52B', beta:1.25, week52:'$394.9 – $638.4', notes:'Ad revenue recovering. Llama open-source strategy paying off. Metaverse losses narrowing.' },
+  JPM:   { pe:13.2, fwdPe:12.1, pb:2.1, ps:3.8, roe:'17%', roa:'1.5%', margin:'31.2%', rev:'$167B', eps:'$17.32', div:'$5.00 (2.2%)', debt:'N/A', fcf:'$42B', beta:1.09, week52:'$182.4 – $271.5', notes:'NIM stable. Credit quality holding. IB pickup expected H2.' },
+  JNJ:   { pe:17.4, fwdPe:15.9, pb:5.2, ps:4.1, roe:'22%', roa:'9%', margin:'22.8%', rev:'$88B', eps:'$9.09', div:'$5.20 (3.3%)', debt:'0.44', fcf:'$18B', beta:0.55, week52:'$141.8 – $170.2', notes:'MedTech growing. Oncology pipeline strong. Talc litigation mostly resolved.' },
+  'BRK-B': { pe:21.5, fwdPe:19.8, pb:1.5, ps:2.1, roe:'13%', roa:'5%', margin:'12.1%', rev:'$365B', eps:'$20.89', div:'—', debt:'0.22', fcf:'$44B', beta:0.88, week52:'$354.2 – $497.8', notes:'Record cash pile. Insurance business very strong. Buffett succession planning underway.' },
+  XOM:   { pe:14.1, fwdPe:13.2, pb:1.9, ps:1.2, roe:'15%', roa:'9%', margin:'10.2%', rev:'$398B', eps:'$8.41', div:'$3.80 (3.2%)', debt:'0.18', fcf:'$36B', beta:0.94, week52:'$99.2 – $134.4', notes:'Permian output target maintained. LNG expansion on track. Capital discipline intact.' },
+  LLY:   { pe:62.4, fwdPe:38.2, pb:44.1, ps:18.4, roe:'71%', roa:'18%', margin:'22.8%', rev:'$45B', eps:'$14.16', div:'$5.20 (0.6%)', debt:'1.82', fcf:'$10B', beta:0.42, week52:'$638.5 – $972.4', notes:'GLP-1 supply catching up to demand. Orforglipron oral pill broadens addressable market.' },
+  V:     { pe:31.4, fwdPe:27.8, pb:14.2, ps:16.4, roe:'47%', roa:'19%', margin:'53.4%', rev:'$36B', eps:'$9.15', div:'$2.36 (0.8%)', debt:'1.14', fcf:'$20B', beta:0.96, week52:'$246.5 – $321.4', notes:'Cross-border volumes strong. Value-added services growing. Buy-now-pay-later partnerships expanding.' },
+};
+
+const NEWS = [
+  { headline:'NVIDIA raises Q3 guidance; Blackwell demand described as extraordinary', source:'Reuters', time:'2h ago', tickers:['NVDA'], impact:'Bullish', tag:'Earnings', summary:'CEO Jensen Huang cited surging demand from hyperscalers and sovereign AI programs. Data center revenue now expected to exceed $45B for the quarter.' },
+  { headline:'Fed holds rates steady; signals two cuts possible in 2026', source:'Bloomberg', time:'4h ago', tickers:['SPY','QQQ','TLT'], impact:'Bullish', tag:'Macro', summary:'FOMC left the funds rate at 4.25–4.50%. Chair Powell noted inflation progress while flagging labor market resilience as justification for patience.' },
+  { headline:'Apple confirms on-device AI for health monitoring in iOS 20', source:'WSJ', time:'5h ago', tickers:['AAPL'], impact:'Bullish', tag:'Product', summary:'New health APIs will allow third-party apps to leverage Apple Intelligence for real-time diagnostics. Partnership with Mayo Clinic announced.' },
+  { headline:'Eli Lilly oral weight-loss pill shows 18% reduction in cardiovascular events', source:'NEJM', time:'7h ago', tickers:['LLY'], impact:'Bullish', tag:'Clinical', summary:'Phase 3 trial data for orforglipron demonstrated statistically significant cardioprotective effects, expanding addressable market beyond obesity.' },
+  { headline:'JPMorgan warns of commercial real estate headwinds in Q3 outlook', source:'FT', time:'9h ago', tickers:['JPM','BAC','WFC'], impact:'Bearish', tag:'Earnings', summary:'CEO Jamie Dimon flagged elevated charge-offs from office CRE exposure. Loan loss provisions increased $1.8B versus prior quarter.' },
+  { headline:'Amazon acquires logistics startup FleetAI for $2.1B', source:'TechCrunch', time:'11h ago', tickers:['AMZN'], impact:'Neutral', tag:'M&A', summary:'The deal accelerates autonomous last-mile delivery. FleetAI operates in 14 US metros with proprietary routing and vehicle management.' },
+  { headline:'Exxon Mobil cuts capex 8% amid oil price softness', source:'Reuters', time:'1d ago', tickers:['XOM'], impact:'Bearish', tag:'Guidance', summary:'Brent crude trading below $72/bbl prompts capital discipline. Permian output target maintained; LNG project timelines pushed by one quarter.' },
+  { headline:'Microsoft Copilot reaches 100M daily active users', source:'CNBC', time:'1d ago', tickers:['MSFT'], impact:'Bullish', tag:'Milestone', summary:'Enterprise adoption accelerating. Average revenue per Copilot seat now $35/month. Churn rate below 5%.' },
+];
+
+// ── STATE ────────────────────────────────────────────────────────────────────
+let liveData = {};
+let sectorFilter = 'All';
+let newsFilter = 'All';
+let apiKey = localStorage.getItem('finnhub_key') || '';
+
+// ── API KEY ──────────────────────────────────────────────────────────────────
+function saveApiKey() {
+  apiKey = document.getElementById('apiKeyInput').value.trim();
+  if (apiKey) {
+    localStorage.setItem('finnhub_key', apiKey);
+    document.getElementById('apiBanner').style.display = 'none';
+    loadAll();
+  }
+}
+
+function initBanner() {
+  if (apiKey) {
+    document.getElementById('apiBanner').style.display = 'none';
+  } else {
+    document.getElementById('apiKeyInput').value = '';
+  }
+}
+
+// ── DATA FETCH ───────────────────────────────────────────────────────────────
+async function fetchQuote(sym) {
+  if (!apiKey) return null;
+  const finnSym = sym.replace('-', '.');
+  const url = `https://finnhub.io/api/v1/quote?symbol=${finnSym}&token=${apiKey}`;
+  try {
+    const res = await fetch(url);
+    const d = await res.json();
+    if (d && d.c) return { price: d.c, change: d.d, pct: d.dp, high: d.h, low: d.l, open: d.o, prevClose: d.pc };
+  } catch(e) {}
+  return null;
+}
+
+async function fetchIndex(sym) {
+  if (!apiKey) return null;
+  const url = `https://finnhub.io/api/v1/quote?symbol=${sym}&token=${apiKey}`;
+  try {
+    const res = await fetch(url);
+    const d = await res.json();
+    if (d && d.c) return { price: d.c, pct: d.dp };
+  } catch(e) {}
+  return null;
+}
+
+function fmtPrice(p) {
+  if (!p && p !== 0) return '—';
+  return '$' + p.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+}
+function fmtPct(p) {
+  if (!p && p !== 0) return '—';
+  return (p >= 0 ? '+' : '') + p.toFixed(2) + '%';
+}
+function fmtMcap(p, sym) {
+  // rough estimate from price × known shares outstanding
+  const shares = { AAPL:15.3e9, MSFT:7.43e9, NVDA:24.6e9, GOOGL:12.38e9, AMZN:10.6e9, META:2.52e9, JPM:2.87e9, JNJ:2.41e9, 'BRK-B':2.2e9, XOM:3.99e9, LLY:952e6, V:2.05e9 };
+  const s = shares[sym];
+  if (!s || !p) return '—';
+  const mc = p * s;
+  if (mc >= 1e12) return '$' + (mc/1e12).toFixed(2) + 'T';
+  if (mc >= 1e9)  return '$' + Math.round(mc/1e9) + 'B';
+  return '$' + Math.round(mc/1e6) + 'M';
+}
+
+// ── LOAD ALL ─────────────────────────────────────────────────────────────────
+async function loadAll() {
+  const btn = document.getElementById('refreshBtn');
+  const icon = document.getElementById('refreshIcon');
+  btn.classList.add('spinning');
+  icon.style.animation = 'spin 1s linear infinite';
+
+  if (!apiKey) {
+    // Use static demo data
+    renderTableStatic();
+    btn.classList.remove('spinning');
+    icon.style.animation = '';
+    document.getElementById('updateTime').textContent = 'Demo data — enter API key for live prices';
+    return;
+  }
+
+  try {
+    // Load watchlist quotes
+    const results = await Promise.allSettled(WATCHLIST.map(t => fetchQuote(t.sym)));
+    results.forEach((r, i) => {
+      if (r.status === 'fulfilled' && r.value) {
+        liveData[WATCHLIST[i].sym] = r.value;
+      }
+    });
+
+    // Load indices
+    const [sp, nas] = await Promise.all([fetchIndex('SPY'), fetchIndex('QQQ')]);
+    if (sp) document.getElementById('spVal').textContent = 'SPY ' + fmtPct(sp.pct);
+    if (nas) document.getElementById('nasVal').textContent = 'QQQ ' + fmtPct(nas.pct);
+
+    updateSummaryCards();
+    renderTable();
+
+    const now = new Date();
+    document.getElementById('updateTime').textContent = 'Live · Updated ' + now.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+  } catch(e) {
+    console.error(e);
+  }
+
+  btn.classList.remove('spinning');
+  icon.style.animation = '';
+}
+
+function updateSummaryCards() {
+  let gainers = 0, losers = 0;
+  WATCHLIST.forEach(t => {
+    const d = liveData[t.sym];
+    if (d) { if (d.pct >= 0) gainers++; else losers++; }
+  });
+  document.getElementById('sc-gainers').textContent = gainers || '—';
+  document.getElementById('sc-losers').textContent = losers || '—';
+}
+
+// ── RENDER TABLE ─────────────────────────────────────────────────────────────
+const STATIC_PRICES = { AAPL:213.45, MSFT:441.20, NVDA:1089.30, GOOGL:178.56, AMZN:196.80, META:524.10, JPM:228.75, JNJ:158.30, 'BRK-B':449.60, XOM:118.45, LLY:884.20, V:287.30 };
+const STATIC_CHG    = { AAPL:1.23, MSFT:0.87, NVDA:3.41, GOOGL:-0.45, AMZN:1.02, META:2.18, JPM:-0.32, JNJ:0.14, 'BRK-B':0.61, XOM:-1.12, LLY:2.95, V:0.44 };
+
+function renderTableStatic() {
+  const body = document.getElementById('tickerBody');
+  const q = document.getElementById('tickerSearch').value.toLowerCase();
+  const rows = WATCHLIST.filter(t => {
+    const ms = sectorFilter === 'All' || t.sector === sectorFilter;
+    const mq = !q || t.sym.toLowerCase().includes(q) || t.name.toLowerCase().includes(q);
+    return ms && mq;
+  });
+  body.innerHTML = rows.map(t => {
+    const p = STATIC_PRICES[t.sym];
+    const c = STATIC_CHG[t.sym];
+    return rowHTML(t, p, c, null);
+  }).join('');
+}
+
+function renderTable() {
+  if (!apiKey || !Object.keys(liveData).length) { renderTableStatic(); return; }
+  const body = document.getElementById('tickerBody');
+  const q = document.getElementById('tickerSearch').value.toLowerCase();
+  const rows = WATCHLIST.filter(t => {
+    const ms = sectorFilter === 'All' || t.sector === sectorFilter;
+    const mq = !q || t.sym.toLowerCase().includes(q) || t.name.toLowerCase().includes(q);
+    return ms && mq;
+  });
+  body.innerHTML = rows.map(t => {
+    const d = liveData[t.sym];
+    const p = d ? d.price : null;
+    const c = d ? d.pct : null;
+    const chgAbs = d ? d.change : null;
+    return rowHTML(t, p, c, chgAbs);
+  }).join('');
+}
+
+function rowHTML(t, price, pct, chgAbs) {
+  const pos = pct >= 0;
+  const chgClass = pct === null ? 'chg-neutral' : (pos ? 'chg-pos' : 'chg-neg');
+  const sigClass = { 'Strong Buy':'sig-sb', 'Buy':'sig-b', 'Hold':'sig-h', 'Sell':'sig-s' }[t.signal] || 'sig-h';
+  const priceStr = price ? fmtPrice(price) : '—';
+  const pctStr = pct !== null ? fmtPct(pct) : '—';
+  const absStr = chgAbs !== null && chgAbs !== undefined ? ((chgAbs >= 0 ? '+' : '') + chgAbs.toFixed(2)) : '—';
+  const mcap = fmtMcap(price, t.sym);
+  return `<tr>
+    <td><div class="sym">${t.sym}</div><div class="tname">${t.name}</div></td>
+    <td><span class="price-cell">${priceStr}</span></td>
+    <td><span class="${chgClass}">${absStr}</span></td>
+    <td><span class="${chgClass}">${pctStr}</span></td>
+    <td><span class="mcap-cell">${mcap}</span></td>
+    <td><span class="sector-tag">${t.sector}</span></td>
+    <td><span class="sig ${sigClass}">${t.signal}</span></td>
+  </tr>`;
+}
+
+function setFilter(btn, val) {
+  document.querySelectorAll('#tickers .fpill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  sectorFilter = val;
+  renderTable();
+}
+
+// ── FUNDAMENTALS ─────────────────────────────────────────────────────────────
+function renderFundamentals() {
+  const sym = document.getElementById('fundSelect').value;
+  const f = FUNDAMENTALS[sym];
+  if (!f) return;
+  const live = liveData[sym];
+  const livePrice = live ? `<span style="color:var(--green);font-family:var(--mono)">${fmtPrice(live.price)} (${fmtPct(live.pct)})</span>` : '<span style="color:var(--text3)">—</span>';
+  document.getElementById('fundContent').innerHTML = `
+    ${live ? `<div style="margin-bottom:1rem;padding:.75rem 1rem;background:var(--bg3);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;gap:12px;font-size:13px;"><span style="color:var(--text2)">Live price:</span>${livePrice}<span style="color:var(--text2);margin-left:8px;">H: ${fmtPrice(live.high)} · L: ${fmtPrice(live.low)}</span></div>` : ''}
+    <div class="fund-grid">
+      <div class="fcard">
+        <div class="fcard-title">📊 Valuation</div>
+        <div class="frow"><span class="fkey">P/E (TTM)</span><span class="fval">${f.pe}x</span></div>
+        <div class="frow"><span class="fkey">P/E (Forward)</span><span class="fval">${f.fwdPe}x</span></div>
+        <div class="frow"><span class="fkey">Price / Book</span><span class="fval">${f.pb}x</span></div>
+        <div class="frow"><span class="fkey">Price / Sales</span><span class="fval">${f.ps}x</span></div>
+        <div class="frow"><span class="fkey">Beta</span><span class="fval">${f.beta}</span></div>
+      </div>
+      <div class="fcard">
+        <div class="fcard-title">📈 Profitability</div>
+        <div class="frow"><span class="fkey">Return on Equity</span><span class="fval">${f.roe}</span></div>
+        <div class="frow"><span class="fkey">Return on Assets</span><span class="fval">${f.roa}</span></div>
+        <div class="frow"><span class="fkey">Net Margin</span><span class="fval">${f.margin}</span></div>
+        <div class="frow"><span class="fkey">Revenue</span><span class="fval">${f.rev}</span></div>
+        <div class="frow"><span class="fkey">EPS</span><span class="fval">${f.eps}</span></div>
+      </div>
+      <div class="fcard">
+        <div class="fcard-title">💰 Capital & Income</div>
+        <div class="frow"><span class="fkey">Dividend / Yield</span><span class="fval">${f.div}</span></div>
+        <div class="frow"><span class="fkey">Free Cash Flow</span><span class="fval">${f.fcf}</span></div>
+        <div class="frow"><span class="fkey">Debt / Equity</span><span class="fval">${f.debt}</span></div>
+      </div>
+      <div class="fcard">
+        <div class="fcard-title">📉 Range & Risk</div>
+        <div class="frow"><span class="fkey">52-Week Range</span><span class="fval" style="font-size:12px">${f.week52}</span></div>
+      </div>
+    </div>
+    <div class="notes-box">
+      <div class="notes-label">Analyst Notes</div>
+      <div class="notes-text">${f.notes}</div>
+    </div>
+  `;
+}
+
+// ── NEWS ─────────────────────────────────────────────────────────────────────
+function renderNews() {
+  const list = document.getElementById('newsList');
+  const items = NEWS.filter(n => newsFilter === 'All' || n.impact === newsFilter || n.tag === newsFilter);
+  list.innerHTML = items.map(n => {
+    const ic = n.impact === 'Bullish' ? 'impact-bull' : n.impact === 'Bearish' ? 'impact-bear' : 'impact-neutral';
+    return `<div class="ncard">
+      <div class="ncard-top">
+        <div class="ncard-headline">${n.headline}</div>
+        <span class="impact ${ic}">${n.impact}</span>
+      </div>
+      <div class="ncard-summary">${n.summary}</div>
+      <div class="ncard-footer">
+        <div class="ncard-meta">
+          <span class="nsource">${n.source}</span>
+          <span class="ntime">${n.time}</span>
+          <span class="ntag">${n.tag}</span>
+        </div>
+        <div class="ntickers">${n.tickers.map(t => `<span class="ntick">${t}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function setNewsFilter(btn, val) {
+  document.querySelectorAll('#news .fpill').forEach(b => b.classList.remove('on'));
+  btn.classList.add('on');
+  newsFilter = val;
+  renderNews();
+}
+
+// ── TABS ─────────────────────────────────────────────────────────────────────
+function switchTab(id, btn) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+initBanner();
+renderTableStatic();
+renderFundamentals();
+renderNews();
+if (apiKey) loadAll();
+</script>
+</body>
+</html>
